@@ -25,17 +25,58 @@ export default function ReportBug() {
         }
     }
     return (
-        <form onSubmit={handleSubmit}>
-            <input type = "text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Bug Title"/>
-            <select value={severity} onChange={(e) => setSeverity(e.target.value)}>
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-                <option value="Critical">Critical</option>
-            </select>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)}></textarea>
-            <button type='submit' disabled={isSubmitting}>{isSubmitting ? 'Submitting...' : 'Submit Bug'}</button>
-            {message && <p>{message}</p>}
+    /* This DIV centers everything */
+    <div className="max-w-xl mx-auto mt-20 p-6 border rounded-lg shadow-sm bg-white dark:bg-zinc-900">
+        <h1 className="text-2xl font-bold mb-6">Report Bug</h1>
+        
+        {/* This FORM stacks the items vertically */}
+        <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
+            
+            <div className="flex flex-col space-y-1">
+                <label className="text-sm font-semibold">Bug Title</label>
+                <input 
+                    type="text" 
+                    value={title} 
+                    onChange={(e) => setTitle(e.target.value)} 
+                    placeholder="Enter bug title..."
+                    className="w-full p-2 border border-gray-300 rounded bg-transparent focus:outline-blue-500"
+                />
+            </div>
+
+            <div className="flex flex-col space-y-1">
+                <label className="text-sm font-semibold">Severity</label>
+                <select 
+                    value={severity} 
+                    onChange={(e) => setSeverity(e.target.value)}
+                    className="w-full p-2 border border-gray-300 rounded bg-transparent focus:outline-blue-500"
+                >
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+            </div>
+
+            <div className="flex flex-col space-y-1">
+                <label className="text-sm font-semibold">Description</label>
+                <textarea 
+                    value={description} 
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe the bug..."
+                    className="w-full p-2 border border-gray-300 rounded bg-transparent focus:outline-blue-500 h-32"
+                ></textarea>
+            </div>
+
+            <button 
+                type='submit' 
+                disabled={isSubmitting} 
+                className="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-700 transition-colors disabled:bg-gray-400"
+            >
+                {isSubmitting ? 'Submitting...' : 'Submit Bug'}
+            </button>
+
+            {message && <p className="text-center text-sm font-medium mt-2">{message}</p>}
         </form>
-    );
+    </div>
+);
 }
