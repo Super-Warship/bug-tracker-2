@@ -1,6 +1,7 @@
 'use client';
 import { supabase } from '@/lib/supabaseClient';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function ReportBug() {
     const [title, setTitle] = useState('');
@@ -8,11 +9,32 @@ export default function ReportBug() {
     const [severity, setSeverity] = useState('Medium');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [message, setMessage] = useState('');
+    const [loading, setLoading] = useState(true);
+    const router = useRouter();
+
+    useEffect(() => {
+        const checkUser = async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            if(!session){
+                router.push('/login');
+            }
+            else{
+                setLoading(false);
+            }
+        }
+        checkUser();
+    }, [router]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
-        const { error } = await supabase.from('Bugs').insert([{title, description, severity}]);
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user){
+            setMessage("Error: Must be logged into an account to submit a bug.")
+            setIsSubmitting(false);
+            return;
+        }
+        const { error } = await supabase.from('Bugs').insert([{title, description, severity, reporter_id: user.id}]);
         if (error){
             setMessage("Error: " + error.message);
             setIsSubmitting(false);
@@ -24,18 +46,24 @@ export default function ReportBug() {
             setIsSubmitting(false);
         }
     }
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center min-h-screen bg-zinc-950">
+                <div className="text-zinc-500 animate-pulse font-mono">Verifying identity...</div>
+            </div>
+        );
+    }
     return (
-    /* This DIV centers everything */
     <div className="max-w-xl mx-auto mt-20 p-6 border rounded-lg shadow-sm bg-white dark:bg-zinc-900">
         <h1 className="text-2xl font-bold mb-6">Report Bug</h1>
         
-        {/* This FORM stacks the items vertically */}
         <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
             
             <div className="flex flex-col space-y-1">
                 <label className="text-sm font-semibold">Bug Title</label>
                 <input 
                     type="text" 
+                    required
                     value={title} 
                     onChange={(e) => setTitle(e.target.value)} 
                     placeholder="Enter bug title..."
