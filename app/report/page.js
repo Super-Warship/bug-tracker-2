@@ -12,18 +12,22 @@ export default function ReportBug() {
     const [loading, setLoading] = useState(true);
     const router = useRouter();
 
-    useEffect(() => {
-        const checkUser = async () => {
-            const { data: { session } } = await supabase.auth.getSession();
-            if(!session){
-                router.push('/login');
-            }
-            else{
-                setLoading(false);
-            }
+useEffect(() => {
+    const protectRoute = async () => {
+        // Step 1: Check for the session once
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (!session) {
+            // Step 2: If no session, send the user to the login terminal WITH instructions
+            console.warn("Unauthorized access attempt. Redirecting to terminal...");
+            router.push('/login?returnTo=/report');
+        } else {
+            // Step 3: Only if they are logged in, stop the loading screen
+            setLoading(false);
         }
-        checkUser();
-    }, [router]);
+    };
+    protectRoute();
+}, [router]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();

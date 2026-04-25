@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -10,6 +10,7 @@ export default function LoginPage() {
     const [isProcessing, setIsProcessing] = useState(false);
     const [message, setMessage] = useState('');
     const router = useRouter();
+    const searchParams = useSearchParams();
 
     const handleAuth = async (e) => {
         e.preventDefault();
@@ -17,8 +18,9 @@ export default function LoginPage() {
         setMessage('');
 
         if (isSignUp) {
+            const isAdminDomain = email.endsWith('@cookiemasterson.net');
             // EXECUTION: Create new identity
-            const { data, error } = await supabase.auth.signUp({ email, password });
+            const { data, error } = await supabase.auth.signUp({ email, password, options: { data: {role: isAdminDomain ? 'admin': 'regular', is_privileged: isAdminDomain}} });
             if (error) {
                 setMessage("Sign Up Error: " + error.message);
             } else {
@@ -31,7 +33,8 @@ export default function LoginPage() {
             if (error) {
                 setMessage("Login Error: " + error.message);
             } else {
-                router.push('/report');
+                const destination = searchParams.get('returnTo') || '/dashboard';
+                router.push(destination);
             }
         }
         setIsProcessing(false);
